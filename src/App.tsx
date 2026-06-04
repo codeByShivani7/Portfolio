@@ -69,7 +69,11 @@ function App() {
         boxSizing: "border-box",
       }}
     >
-      <h1>
+      <h1
+        style={{
+          marginBottom: "16px",
+        }}
+      >
         Portfolio Tracker
       </h1>
 
@@ -78,38 +82,77 @@ function App() {
         onChange={setRange}
       />
 
-      <PortfolioSummary
-        currentValue={
-          summary.currentValue
-        }
-        investedAmount={
-          summary.investedAmount
-        }
-        pnl={summary.pnl}
-        returnPct={
-          summary.returnPct
-        }
-      />
-
-      <PortfolioChart
-        data={filteredSeries}
-        range={range}
-        investedAmount={
-          summary.investedAmount
-        }
-      />
-
-      <h2
+      <div
         style={{
-          marginTop: "32px",
+          border:
+            "1px solid #e5e7eb",
+          borderRadius: "8px",
+          padding: "16px",
+          marginBottom: "20px",
         }}
       >
-        Current Holdings
-      </h2>
+        <PortfolioSummary
+          currentValue={
+            summary.currentValue
+          }
+          investedAmount={
+            summary.investedAmount
+          }
+          pnl={summary.pnl}
+          returnPct={
+            summary.returnPct
+          }
+        />
+      </div>
 
-      <HoldingsTable
-        holdings={positions}
-      />
+      <div
+        style={{
+          border:
+            "1px solid #e5e7eb",
+          borderRadius: "8px",
+          padding: "16px",
+          marginBottom: "24px",
+        }}
+      >
+        <h2
+          style={{
+            marginTop: 0,
+            marginBottom: "12px",
+          }}
+        >
+          Portfolio Trend
+        </h2>
+
+        <PortfolioChart
+          data={filteredSeries}
+          range={range}
+          investedAmount={
+            summary.investedAmount
+          }
+        />
+      </div>
+
+      <div
+        style={{
+          border:
+            "1px solid #e5e7eb",
+          borderRadius: "8px",
+          padding: "16px",
+        }}
+      >
+        <h2
+          style={{
+            marginTop: 0,
+            marginBottom: "12px",
+          }}
+        >
+          Current Holdings
+        </h2>
+
+        <HoldingsTable
+          holdings={positions}
+        />
+      </div>
     </div>
   );
 }

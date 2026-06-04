@@ -8,7 +8,6 @@ import {
 } from "recharts";
 
 import { format } from "date-fns";
-
 import CustomTooltip from "./CustomTooltip";
 
 type DataPoint = {
@@ -22,111 +21,60 @@ type Props = {
   investedAmount: number;
 };
 
-function getTicks(
-  data: DataPoint[],
-  range: string
-) {
-  if (!data.length) {
-    return [];
-  }
-
-  const stepMap: Record<
-    string,
-    number
-  > = {
-    "7D": 1,
-    "1M": 5,
-    "3M": 21,
-    "6M": 21,
-    "1Y": 42,
-    MAX: 126,
-  };
-
-  const step =
-    stepMap[range] ?? 21;
-
-  const ticks: string[] = [];
-
-  for (
-    let i = 0;
-    i < data.length;
-    i += step
-  ) {
-    ticks.push(data[i].date);
-  }
-
-  const lastDate =
-    data[data.length - 1]?.date;
-
-  if (
-    lastDate &&
-    ticks[ticks.length - 1] !==
-      lastDate
-  ) {
-    ticks.push(lastDate);
-  }
-
-  return ticks;
-}
-
 export default function PortfolioChart({
   data,
   range,
   investedAmount,
 }: Props) {
-  const ticks = getTicks(
-    data,
-    range
-  );
+  // ✅ Normalize + sort
+  const normalizedData = data
+    .map((d) => ({
+      ...d,
+      date: new Date(d.date).getTime(),
+    }))
+    .sort((a, b) => a.date - b.date);
 
-  const tickFormatter = (
-    value: string
-  ) => {
-    const date =
-      new Date(value);
+  // ✅ Range-based tick control (BEST UX)
+  const tickCountMap: Record<string, number> = {
+    "7D": 4,
+    "1M": 5,
+    "3M": 5,
+    "6M": 6,
+    "1Y": 6,
+    "MAX": 7,
+  };
+
+  const maxTicks = tickCountMap[range] ?? 5;
+
+  // ✅ Reduce tick count intelligently
+  const ticks =
+    normalizedData.length <= maxTicks
+      ? normalizedData.map((d) => d.date)
+      : normalizedData
+          .filter((_, i) => {
+            return i % Math.ceil(normalizedData.length / maxTicks) === 0;
+          })
+          .map((d) => d.date);
+
+  // ✅ Format axis labels
+  const tickFormatter = (value: number) => {
+    const date = new Date(value);
 
     switch (range) {
       case "7D":
-        return format(
-          date,
-          "dd MMM"
-        );
-
       case "1M":
-        return format(
-          date,
-          "dd MMM"
-        );
+        return format(date, "dd MMM");
 
       case "3M":
-        return format(
-          date,
-          "MMM"
-        );
+        return format(date, "dd MMM");
 
       case "6M":
-        return format(
-          date,
-          "MMM yy"
-        );
-
       case "1Y":
-        return format(
-          date,
-          "MMM yy"
-        );
-
       case "MAX":
-        return format(
-          date,
-          "MMM yy"
-        );
+        return format(date, "MMM yy");
 
       default:
-        return format(
-          date,
-          "dd MMM"
-        );
+        return format(date, "dd MMM");
     }
   };
 
@@ -134,80 +82,66 @@ export default function PortfolioChart({
     <div
       style={{
         width: "100%",
-        height: "400px",
+        height: 320,
       }}
     >
-      <ResponsiveContainer
-        width="100%"
-        height="100%"
-      >
+      <ResponsiveContainer width="100%" height="100%">
         <LineChart
-          data={data}
+          data={normalizedData}
           margin={{
             top: 20,
-            right: 10,
-            left: 10,
+            right: 15,
+            left: 15,
             bottom: 20,
           }}
         >
+          {/* X AXIS (CLEAN + CONTROLLED) */}
           <XAxis
             dataKey="date"
+            type="number"
+            scale="time"
+            domain={["dataMin", "dataMax"]}
             ticks={ticks}
-            tickFormatter={
-              tickFormatter
-            }
-            tickLine={false}
-            axisLine={{
-              stroke: "#d1d5db",
-              strokeWidth: 1,
-            }}
-            padding={{
-              left: 10,
-              right: 10,
-            }}
+            tickFormatter={tickFormatter}
             tick={{
               fill: "#6b7280",
               fontSize: 12,
             }}
+            axisLine={{ stroke: "#d1d5db" }}
+            tickLine={false}
           />
 
+          {/* Y AXIS */}
           <YAxis
             width={70}
             tickLine={false}
-            axisLine={false}
+            axisLine={{ stroke: "#d1d5db" }}
             tick={{
               fill: "#6b7280",
               fontSize: 12,
             }}
-            tickFormatter={(
-              value
-            ) =>
-              `₹${(
-                value / 1000
-              ).toFixed(0)}k`
+            tickFormatter={(v) =>
+              `₹${(v / 1000).toFixed(0)}k`
             }
           />
 
+          {/* TOOLTIP */}
           <Tooltip
             content={
               <CustomTooltip
-                investedAmount={
-                  investedAmount
-                }
+                investedAmount={investedAmount}
               />
             }
           />
 
+          {/* LINE */}
           <Line
             type="monotone"
             dataKey="value"
             stroke="#2563eb"
-            strokeWidth={4}
+            strokeWidth={3}
             dot={false}
-            activeDot={{
-              r: 7,
-            }}
-            isAnimationActive
+            activeDot={{ r: 6 }}
           />
         </LineChart>
       </ResponsiveContainer>

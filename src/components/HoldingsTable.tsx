@@ -20,7 +20,13 @@ export default function HoldingsTable({
       overflowX: "auto",
     }}
   >
-    <table >
+<table
+  style={{
+    width: "100%",
+    borderCollapse: "separate",
+    borderSpacing: "0 0", // row gap, column gap
+  }}
+>
       <thead>
         <tr>
           <th>Symbol</th>
